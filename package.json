@@ -1,0 +1,13 @@
+{
+  "name": "sqs-notifier-lambda",
+  "private": true,
+  "scripts": {
+    "test": "tsc && vitest run"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.165",
+    "@types/node": "^24.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
