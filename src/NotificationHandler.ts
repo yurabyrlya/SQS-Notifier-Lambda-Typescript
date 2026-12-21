@@ -18,15 +18,18 @@ export class NotificationHandler {
   async handleRequest(event: SQSEvent, context: Context): Promise<SQSBatchResponse> {
     const failures: SQSBatchItemFailure[] = [];
 
-    try {
       for (const message of event.Records) {
-        const webhook = this.parse(message.body);
-        await this.process(webhook);
-      }
-    } catch (e) {
-      console.log('ERROR failed to process batch');
-    }
 
+        try {
+          const webhook = this.parse(message.body);
+          await this.process(webhook);
+        } catch (e) {
+          console.error('Failed to process message ', message.messageId, e);
+          failures.push({itemIdentifier: message.messageId});
+
+        }
+      }
+    
     return { batchItemFailures: failures };
   }
 
@@ -40,6 +43,11 @@ export class NotificationHandler {
     const appName = await this.catalog.appName(webhook.appKey);
     const body = `${when}\n${appName}: ${webhook.messageContent}`;
 
-    await this.client.send(email, body);
+    const status = await this.client.send(email, body);
+
+    if (status < 200 || status >= 300) {
+      throw new Error(`Failed to send notification, status: ${status}`);
+    }
+
   }
 }
